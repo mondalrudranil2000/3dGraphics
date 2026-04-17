@@ -1,29 +1,15 @@
-#ifndef LIST_H
-#define LIST_H
-#include <stdio.h>
-#include <unordered_map>
-#include <initializer_list>
+#include "list.h"
 using namespace std;
-template <typename F>
-class list{
-	private:
-	F *data;
-	int length;
-	public:
-	list():data(nullptr),length(0){}
-	~list(){if(data)delete[] data;}
-	void free(){
-		if(data) delete[] data;
-		length =0;
-	}
-	list(initializer_list<F> arr){
+list::list():data(nullptr),length(0){}
+	list::~list(){if(data)delete[] data;}
+	list::list(initializer_list<F> arr){
 		data = new F[arr.size()];
 		int i=0;
 		for(F val : arr){
 			data[i]=val;i++;}
 		length=i;
 	}
-	list(F *arr,int size){
+	list::list(F *arr,int size){
 		data = new F[size];
 		for(int i=0;i<size;i++){
 			data[i]=arr[i];
@@ -31,14 +17,14 @@ class list{
 	length = size;
 	}
 	// copy constructor
-	list(const list<F>& other) {
+	list::list(const list<F>& other) {
 	    length = other.length;
 	    data = new F[length];
 	    for(int i = 0; i < length; i++) {
 	        data[i] = other.data[i];
 	    }
 	}
-	void operator =(const list<F>& other){
+	void list::operator =(const list<F>& other){
 		if(*this == other)return;
 		delete[] data;
 		data = new F[other.len()];
@@ -47,7 +33,7 @@ class list{
 		}
 		length = other.len();
 	}
-	void operator =(initializer_list<F> arr){
+	void list::operator =(initializer_list<F> arr){
 		if(data) delete[] data;
 		length = arr.size();
 		data = new F[length];
@@ -57,23 +43,23 @@ class list{
 			i++;
 		}
 	}
-	F& operator [](int index){
+	F& list::operator [](int index){
 		return data[index];
 	}
-	const F& operator [](int index) const{
+	const F& list::operator [](int index) const{
 		return data[index];
 	}
-	bool operator==(const list<F>& arr){
+	bool list::operator==(const list<F>& arr){
 		if (length!=arr.len()) return false;
 		for(int i=0;i<length;i++){
 			if (data[i]!=arr[i])return false;}
 		return true;
 	}
-	F* begin(){return data;}
-	const F* begin() const {return data;}
-	F* end(){return data+length;}
-	const F* end() const {return data+length;}
-	void push_back(F value){
+	F* list::begin(){return data;}
+	const F* list::begin() const {return data;}
+	F* list::end(){return data+length;}
+	const list::F* end() const {return data+length;}
+	void list::push_back(F value){
 		F *newdata = new F[length+1];
 		if(data!=nullptr){
 			for(int i=0;i<length;i++){
@@ -85,22 +71,19 @@ class list{
 		data = newdata;
 		length++;
 	}
-	void append(F value){
+	void list::append(F value){
 		push_back(value);
 	}
-	void pop(int index){
+	void list::pop(int index){
 		for(int i=index;i<length-1;i++){
 			data[i]=data[i+1];
 		}
 		length -=1;
 	}
-	void clear(){
+	void list::clear(){
 		if(data) delete[] data;
 		data = nullptr;
 		length = 0;
 	}
-	int len() const{return length;}
-	int size() const{return length;}
-
-};
-#endif
+	int list::len() const{return length;}
+	int list::size() const{return length;}

@@ -1,181 +1,12 @@
-#ifndef GRAPHICS_WINDOW
-#define GRAPHICS_WINDOW
-#include <stdio.h>
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
-#include <unordered_map>
-#include <cstring>
-#include <string>
-#include <type_traits>
-#include <cstdint>
-#include "list"
-
+#include "graphics.h"
 #define PI 3.141592
-
 using namespace std;
 //color dictionary 
-unordered_map<std::string,Uint32> colorDict{
+static const unordered_map<std::string,Uint32> colorDict{
 	{"blue",0x0000FFFF},{"red",0xFF0000FF},{"green",0x00FF00FF},
 	{"white",0xFFFFFFFF},{"black",0x000000FF},{"grey",0x77777777}
 	};
-
-// Function for loading an image to SDL_Texture
-inline SDL_Texture *loadImage(SDL_Renderer *render, const char *path)
-{
-	SDL_Surface *img = IMG_Load(path);
-	if (img == NULL)
-	{
-		fprintf(stderr, "IMG_Load Error: %s\n", IMG_GetError());
-		return NULL;
-	}
-	SDL_Texture *texture = SDL_CreateTextureFromSurface(render, img);
-	SDL_FreeSurface(img);
-	if (texture == NULL)
-	{
-		fprintf(stderr, "SDL_CreateTextureFromSurface Error: %s\n", SDL_GetError());
-		return NULL;
-	}
-	return texture;
-}
-
-template <typename F>
-struct Position{ int x; int y;};
-
-class Sprite{
-	public:
-		SDL_Rect dest;
-		SDL_Rect sest;
-		SDL_Texture *texture;
-		float angle;
-		Sprite(){}
-		Sprite(int x,int y,int side,float angle,SDL_Renderer *renderer,const char *path){
-			SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "2");
-			texture = loadImage(renderer,path);
-			if (texture == NULL) throw runtime_error("Texture creation failed");
-			//can get size of the actual mobile screen size
-			//SDL_GetRendererOutputSize(renderer, &w, &h);	
-			int actualWidth, actualHeight;
-		    // This function asks the GPU for the texture's real dimensions
-		    SDL_QueryTexture(texture, NULL, NULL, &actualWidth, &actualHeight);
-		    
-		    // Set 'sest' (source) to the full size of the PNG
-		    sest.x = 0; 
-		    sest.y = 0; 
-		    sest.w = actualWidth; 
-		    sest.h = actualHeight;
-			dest.x = x;
-			dest.y = y;
-			dest.w = side;
-			dest.h = side;
-			this->angle = angle;
-		}
-		Sprite(int x,int y,int width,int height,float angle,SDL_Renderer *renderer,const char *path){
-			SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "2");
-			texture = loadImage(renderer,path);
-			if (texture == NULL) throw runtime_error("Texture creation failed");
-			//can get size of the actual mobile screen size
-			//SDL_GetRendererOutputSize(renderer, &w, &h);	
-			int actualWidth, actualHeight;
-		    // This function asks the GPU for the texture's real dimensions
-		    SDL_QueryTexture(texture, NULL, NULL, &actualWidth, &actualHeight);
-		    
-		    // Set 'sest' (source) to the full size of the PNG
-		    sest.x = 0; 
-		    sest.y = 0; 
-		    sest.w = actualWidth; 
-		    sest.h = actualHeight;
-			
-			dest.x = x;
-			dest.y = y;
-			dest.w = width;
-			dest.h = height;
-			this->angle =	angle;
-		}
-		bool init(int x,int y,int side,float angle,SDL_Renderer *renderer,const char *path){
-			SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "2");
-			texture = loadImage(renderer,path);
-			if (texture == NULL) return false;
-			//can get size of the actual mobile screen size
-			//SDL_GetRendererOutputSize(renderer, &w, &h);
-			int actualWidth, actualHeight;
-		    // This function asks the GPU for the texture's real dimensions
-		    SDL_QueryTexture(texture, NULL, NULL, &actualWidth, &actualHeight);
-		    
-		    // Set 'sest' (source) to the full size of the PNG
-		    sest.x = 0; 
-		    sest.y = 0; 
-		    sest.w = actualWidth; 
-		    sest.h = actualHeight;
-			
-			dest.x = x;
-			dest.y = y;
-			dest.w = side;
-			dest.h = side;
-			this->angle=angle;
-			return true;
-		}
-		bool init(int x,int y,int width,int height,float angle,SDL_Renderer *renderer,const char *path){
-			SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "2");
-			texture = loadImage(renderer,path);
-			if (texture == NULL) return false;
-			//can get size of the actual mobile screen size
-			//SDL_GetRendererOutputSize(renderer, &w, &h);
-			int actualWidth, actualHeight;
-		    // This function asks the GPU for the texture's real dimensions
-		    SDL_QueryTexture(texture, NULL, NULL, &actualWidth, &actualHeight);
-		    
-		    // Set 'sest' (source) to the full size of the PNG
-		    sest.x = 0; 
-		    sest.y = 0; 
-		    sest.w = actualWidth; 
-		    sest.h = actualHeight;
-			
-			dest.x = x;
-			dest.y = y;
-			dest.w = width;
-			dest.h = height;
-			this->angle=angle;
-			return true;
-		}
-		bool init(int x,int y,int width,int height,float angle,SDL_Renderer *renderer,const std::string path){
-			SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "2");
-			texture = loadImage(renderer,path.c_str());
-			if (texture == NULL) return false;
-			//can get size of the actual mobile screen size
-			//SDL_GetRendererOutputSize(renderer, &w, &h);
-			int actualWidth, actualHeight;
-		    // This function asks the GPU for the texture's real dimensions
-		    SDL_QueryTexture(texture, NULL, NULL, &actualWidth, &actualHeight);
-		    
-		    // Set 'sest' (source) to the full size of the PNG
-		    sest.x = 0; 
-		    sest.y = 0; 
-		    sest.w = actualWidth; 
-		    sest.h = actualHeight;
-			
-			dest.x = x;
-			dest.y = y;
-			dest.w = width;
-			dest.h = height;
-			this ->angle=angle;
-			return true;
-		}
-		//destructor
-		~Sprite(){
-			if(texture) SDL_DestroyTexture(texture);
-		}
-		void draw(SDL_Renderer *renderer){
-			SDL_RenderCopyEx(renderer, texture, &sest, &dest,angle,NULL,SDL_FLIP_NONE);
-		}
-};
-class GWindow{
-	public:
-		SDL_Window *window;
-		SDL_Renderer *renderer;
-		SDL_Texture *screenTexture;
-		bool running;
-		int h, w;
-		static constexpr uint8_t font8x8[39][8] = {
+static constexpr uint8_t font8x8[39][8] = {
 	    {0x3C,0x66,0x6E,0x76,0x66,0x66,0x3C,0x00}, // 0
 	    {0x18,0x38,0x18,0x18,0x18,0x18,0x7E,0x00}, // 1
 	    {0x3C,0x66,0x06,0x0C,0x18,0x30,0x7E,0x00}, // 2
@@ -215,15 +46,152 @@ class GWindow{
 	    {0x00,0x00,0x00,0x00,0x00,0x00,0x3C,0x3C},//_
 	    {0x00,0x00,0x00,0x3C,0x3C,0x00,0x00,0x00},//-
 	    {0x00,0x18,0x18,0x00,0x00,0x18,0x18,0x00}//:
-	};
-	
-		GWindow(){}
-		~GWindow(){
+};
+// Function for loading an image to SDL_Texture
+inline SDL_Texture *loadImage(SDL_Renderer *render, const char *path)
+{
+	SDL_Surface *img = IMG_Load(path);
+	if (img == NULL)
+	{
+		fprintf(stderr, "IMG_Load Error: %s\n", IMG_GetError());
+		return NULL;
+	}
+	SDL_Texture *texture = SDL_CreateTextureFromSurface(render, img);
+	SDL_FreeSurface(img);
+	if (texture == NULL)
+	{
+		fprintf(stderr, "SDL_CreateTextureFromSurface Error: %s\n", SDL_GetError());
+		return NULL;
+	}
+	return texture;
+}
+
+Sprite::Sprite(){}
+Sprite::Sprite(int x,int y,int side,float angle,SDL_Renderer *renderer,const char *path){
+			SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "2");
+			texture = loadImage(renderer,path);
+			if (texture == NULL) throw runtime_error("Texture creation failed");
+			//can get size of the actual mobile screen size
+			//SDL_GetRendererOutputSize(renderer, &w, &h);	
+			int actualWidth, actualHeight;
+		    // This function asks the GPU for the texture's real dimensions
+		    SDL_QueryTexture(texture, NULL, NULL, &actualWidth, &actualHeight);
+		    
+		    // Set 'sest' (source) to the full size of the PNG
+		    sest.x = 0; 
+		    sest.y = 0; 
+		    sest.w = actualWidth; 
+		    sest.h = actualHeight;
+			dest.x = x;
+			dest.y = y;
+			dest.w = side;
+			dest.h = side;
+			this->angle = angle;
+		}
+		Sprite::Sprite(int x,int y,int width,int height,float angle,SDL_Renderer *renderer,const char *path){
+			SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "2");
+			texture = loadImage(renderer,path);
+			if (texture == NULL) throw runtime_error("Texture creation failed");
+			//can get size of the actual mobile screen size
+			//SDL_GetRendererOutputSize(renderer, &w, &h);	
+			int actualWidth, actualHeight;
+		    // This function asks the GPU for the texture's real dimensions
+		    SDL_QueryTexture(texture, NULL, NULL, &actualWidth, &actualHeight);
+		    
+		    // Set 'sest' (source) to the full size of the PNG
+		    sest.x = 0; 
+		    sest.y = 0; 
+		    sest.w = actualWidth; 
+		    sest.h = actualHeight;
+			dest.x = x;
+			dest.y = y;
+			dest.w = width;
+			dest.h = height;
+			this->angle =	angle;
+		}
+		bool Sprite::init(int x,int y,int side,float angle,SDL_Renderer *renderer,const char *path){
+			SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "2");
+			texture = loadImage(renderer,path);
+			if (texture == NULL) return false;
+			//can get size of the actual mobile screen size
+			//SDL_GetRendererOutputSize(renderer, &w, &h);
+			int actualWidth, actualHeight;
+		    // This function asks the GPU for the texture's real dimensions
+		    SDL_QueryTexture(texture, NULL, NULL, &actualWidth, &actualHeight);
+		    
+		    // Set 'sest' (source) to the full size of the PNG
+		    sest.x = 0; 
+		    sest.y = 0; 
+		    sest.w = actualWidth; 
+		    sest.h = actualHeight;
+			
+			dest.x = x;
+			dest.y = y;
+			dest.w = side;
+			dest.h = side;
+			this->angle=angle;
+			return true;
+		}
+		bool Sprite::init(int x,int y,int width,int height,float angle,SDL_Renderer *renderer,const char *path){
+			SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "2");
+			texture = loadImage(renderer,path);
+			if (texture == NULL) return false;
+			//can get size of the actual mobile screen size
+			//SDL_GetRendererOutputSize(renderer, &w, &h);
+			int actualWidth, actualHeight;
+		    // This function asks the GPU for the texture's real dimensions
+		    SDL_QueryTexture(texture, NULL, NULL, &actualWidth, &actualHeight);
+		    
+		    // Set 'sest' (source) to the full size of the PNG
+		    sest.x = 0; 
+		    sest.y = 0; 
+		    sest.w = actualWidth; 
+		    sest.h = actualHeight;
+			
+			dest.x = x;
+			dest.y = y;
+			dest.w = width;
+			dest.h = height;
+			this->angle=angle;
+			return true;
+		}
+		bool Sprite::init(int x,int y,int width,int height,float angle,SDL_Renderer *renderer,const std::string path){
+			SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "2");
+			texture = loadImage(renderer,path.c_str());
+			if (texture == NULL) return false;
+			//can get size of the actual mobile screen size
+			//SDL_GetRendererOutputSize(renderer, &w, &h);
+			int actualWidth, actualHeight;
+		    // This function asks the GPU for the texture's real dimensions
+		    SDL_QueryTexture(texture, NULL, NULL, &actualWidth, &actualHeight);
+		    
+		    // Set 'sest' (source) to the full size of the PNG
+		    sest.x = 0; 
+		    sest.y = 0; 
+		    sest.w = actualWidth; 
+		    sest.h = actualHeight;
+			
+			dest.x = x;
+			dest.y = y;
+			dest.w = width;
+			dest.h = height;
+			this ->angle=angle;
+			return true;
+		}
+		//destructor
+	Sprite::~Sprite(){
+			if(texture) SDL_DestroyTexture(texture);
+		}
+	void Sprite::draw(SDL_Renderer *renderer){
+			SDL_RenderCopyEx(renderer, texture, &sest, &dest,angle,NULL,SDL_FLIP_NONE);
+	}
+GWindow::Gwindow(){}
+GWindow::~GWindow(){
 			if(window) SDL_DestroyWindow(window);
 			if(renderer) SDL_DestroyRenderer(renderer);
 			SDL_Quit;
 		}
-		bool init(std::string Title){
+bool GWindow::init(std::string Title){
 			running = true;
 			
 			//Wake up SDL
@@ -272,7 +240,7 @@ class GWindow{
 					w = we; 
 				return true;
 		}
-		bool init(std::string Title,int height,int width){
+		bool GWindow::init(std::string Title,int width,int height){
 			running = true;
 			
 			//Wake up SDL
@@ -321,7 +289,7 @@ class GWindow{
 					w = width; 
 				return true;
 		}
-	void setBackgroundColor(string color){
+	void GWindow::setBackgroundColor(string color){
 			Uint32 cl = colorDict[color];
 			Uint8 r = (cl >> 24) & 0xFF;
 			Uint8 g = (cl >> 16) & 0xFF;
@@ -329,11 +297,11 @@ class GWindow{
 			Uint8 a = cl & 0xFF;
 			SDL_SetRenderDrawColor(renderer, r, g, b, a);
 		}
-		void quit(){
+		void GWindow::quit(){
 			SDL_DestroyWindow(window);
 			SDL_Quit();
 		}
-		void clear(){
+		void GWindow::clear(){
 			SDL_RenderClear(renderer);
 			void* pixel;
 			int pitch;
@@ -345,15 +313,15 @@ class GWindow{
 					}
 				}
 			}
-		}
-		void draw_screen(){
+		}	
+	void GWindow::draw_screen(){
 			SDL_UnlockTexture(screenTexture);
 			SDL_RenderPresent(renderer);
 		}
-		void delay(int del){
+		void GWindow::delay(int del){
 			SDL_Delay(del);
 		}
-	void fillRect(int x,int y,int width,int height,string color,int border,string bcolor){
+	void GWindow::fillRect(int x,int y,int width,int height,string color,int border,string bcolor){
 		void* pixel;
 		int pitch;
 		if(SDL_LockTexture(screenTexture,NULL,&pixel,&pitch)==0){
@@ -375,7 +343,7 @@ class GWindow{
 		}
 		SDL_RenderCopy(renderer,screenTexture,NULL,NULL);
 	}
-	void drawRect(int x,int y,int width,int height,int border,string bcolor){
+	void GWindow::drawRect(int x,int y,int width,int height,int border,string bcolor){
 		void* pixel;
 		int pitch;
 		if(SDL_LockTexture(screenTexture,NULL,&pixel,&pitch)==0){
@@ -396,7 +364,7 @@ class GWindow{
 		}
 		SDL_RenderCopy(renderer,screenTexture,NULL,NULL);
 	}
-	void fillCircle(int x,int y,int radius,string color,int border,string bcolor){
+	void GWindow::fillCircle(int x,int y,int radius,string color,int border,string bcolor){
 		void* pixel;
 		int pitch;
 		if(SDL_LockTexture(screenTexture,NULL,&pixel,&pitch)==0){
@@ -425,7 +393,7 @@ class GWindow{
 		}
 		SDL_RenderCopy(renderer,screenTexture,NULL,NULL);
 	}
-	void drawCircle(int x,int y,int radius,int border,string bcolor){
+	void GWindow::drawCircle(int x,int y,int radius,int border,string bcolor){
 		void* pixel;
 		int pitch;
 		if(SDL_LockTexture(screenTexture,NULL,&pixel,&pitch)==0){
@@ -451,7 +419,7 @@ class GWindow{
 		}
 		SDL_RenderCopy(renderer,screenTexture,NULL,NULL);
 	}
-	void drawLine(int start_x,int start_y,int end_x,int end_y,int thickness,string color){
+	void GWindow::drawLine(int start_x,int start_y,int end_x,int end_y,int thickness,string color){
 		void* pixel;
 		int pitch;
 		if(SDL_LockTexture(screenTexture,NULL,&pixel,&pitch)==0){
@@ -502,7 +470,7 @@ class GWindow{
 		}
 		SDL_RenderCopy(renderer,screenTexture,NULL,NULL);
 	}
-	void drawChar(char c,int x,int y,string color,int sc){
+	void GWindow::drawChar(char c,int x,int y,string color,int sc){
 		void *pixel;
 		int pitch;
 		if(SDL_LockTexture(screenTexture,NULL,&pixel,&pitch)==0){
@@ -533,7 +501,7 @@ class GWindow{
 			SDL_RenderCopy(renderer,screenTexture,NULL,NULL);
 		}
 	}
-	void drawText(string text,int x, int y, string color,int scale){
+	void GWindow::drawText(string text,int x, int y, string color,int scale){
 		int id_x = x;
 		int id_y = y;
 		for(char c : text){
@@ -547,8 +515,6 @@ class GWindow{
 		}
 	}
 	template <typename T>
-	void drawText(string label, T value, int x, int y, string color, int scale){
+	void GWindow::drawText(string label, T value, int x, int y, string color, int scale){
 		drawText(label + to_string(value), x, y, color, scale);
 	}
-};
-#endif
